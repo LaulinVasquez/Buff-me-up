@@ -1,9 +1,10 @@
+import { CARDIO_OPTIONS } from "@/lib/workouts/cardio";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ConfirmSubmitButton } from "@/components/forms/confirm-submit-button";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { getPlan } from "@/lib/workouts/plans";
-import { activatePlanAction, addExercise, addWorkoutDay, deleteExerciseAction, deletePlanAction, deleteWorkoutDayAction, editExercise, moveExercise, moveWorkoutDay, renamePlan, renameWorkoutDay } from "../actions";
+import { activatePlanAction, addCardioExercise, addExercise, addWorkoutDay, deleteExerciseAction, deletePlanAction, deleteWorkoutDayAction, editExercise, moveExercise, moveWorkoutDay, renamePlan, renameWorkoutDay } from "../actions";
 
 type Props = Readonly<{
   params: Promise<{ planId: string }>;
@@ -21,14 +22,14 @@ export default async function PlanDetailPage({ params, searchParams }: Props) {
     <Link className="inline-flex min-h-11 items-center text-sm text-slate-400 hover:text-white" href="/app/plan">← All plans</Link>
     <div className="mt-3 flex items-start justify-between gap-4">
       <div><p className="text-sm font-bold uppercase tracking-wider text-accent-400">{plan.source} plan</p><h1 className="mt-2 text-3xl font-black">{plan.name}</h1><p className="mt-2 text-slate-400">{plan.description || "No description"}</p></div>
-      <span className={`rounded-full px-3 py-1 text-xs font-bold ${plan.is_active ? "bg-accent-400/10 text-accent-400" : "bg-slate-800 text-slate-400"}`}>{plan.is_active ? "Active" : "Inactive"}</span>
+      <span className={`rounded-full px-3 py-1 text-xs font-bold ${plan.is_active ? "bg-accent-400/10 text-accent-400" : "bg-slate-800 text-slate-400"}`}>{plan.is_active ? "Default" : "Saved"}</span>
     </div>
     {query.created ? <Notice>Plan created. Add or adjust anything you need.</Notice> : null}
-    {query.activated ? <Notice>This is now your active plan.</Notice> : null}
+    {query.activated ? <Notice>This is now your default plan.</Notice> : null}
     {query.error ? <p className="mt-5 rounded-xl bg-red-400/10 p-4 text-sm text-red-200">That update failed. Check your entries and try again.</p> : null}
 
     <div className="mt-7 flex max-w-xl gap-3">
-      {!plan.is_active ? <form action={activatePlanAction} className="flex-1"><Hidden name="planId" value={plan.id} /><SubmitButton className="min-h-12 w-full rounded-xl bg-accent-400 px-4 font-bold text-slate-950">Make active</SubmitButton></form> : null}
+      {!plan.is_active ? <form action={activatePlanAction} className="flex-1"><Hidden name="planId" value={plan.id} /><SubmitButton className="min-h-12 w-full rounded-xl bg-accent-400 px-4 font-bold text-slate-950">Make default</SubmitButton></form> : null}
       <details className="flex-1 rounded-xl border border-slate-700">
         <summary className="flex min-h-12 cursor-pointer items-center justify-center font-semibold">Edit plan</summary>
         <form action={renamePlan} className="space-y-3 border-t border-slate-800 p-4">
@@ -52,13 +53,14 @@ export default async function PlanDetailPage({ params, searchParams }: Props) {
             </details>
 
             <div className="mt-5 space-y-3">{exercises.length ? exercises.map((exercise, index) => <details className="rounded-xl border border-slate-800 bg-slate-950/50 p-4" key={exercise.id}>
-              <summary className="cursor-pointer list-none"><div className="flex items-center justify-between gap-3"><span><strong className="block">{exercise.name}</strong><span className="text-sm text-slate-500">{exercise.sets} sets · {exercise.target_reps}{exercise.default_weight !== null ? ` · ${exercise.default_weight} lb` : ""}</span></span><span className="text-slate-500">Edit</span></div></summary>
+              <summary className="cursor-pointer list-none"><div className="flex items-center justify-between gap-3"><span><strong className="block">{exercise.name}</strong><span className="text-sm text-slate-500">{exercise.exercise_type === "cardio" ? `${exercise.target_duration_minutes} min cardio` : `${exercise.sets} sets · ${exercise.target_reps}`}{exercise.default_weight !== null ? ` · ${exercise.default_weight} lb` : ""}</span></span><span className="text-slate-500">Edit</span></div></summary>
               <div className="mt-4 border-t border-slate-800 pt-4">
                 <OrderButtons action={moveExercise} idName="exerciseId" id={exercise.id} parentId={plan.id} dayId={day.id} first={index === 0} last={index === exercises.length - 1} />
                 <form action={editExercise} className="mt-4 grid grid-cols-2 gap-3"><Hidden name="planId" value={plan.id} /><Hidden name="exerciseId" value={exercise.id} />
                   <div className="col-span-2"><Input label="Exercise name" name="name" defaultValue={exercise.name} required /></div>
+                  {exercise.exercise_type === "cardio" ? <Input label="Target minutes" name="minutes" type="number" min="0.1" step="0.1" defaultValue={String(exercise.target_duration_minutes)} required /> : <>
                   <Input label="Sets" name="sets" type="number" min="1" defaultValue={String(exercise.sets)} required /><Input label="Target reps" name="targetReps" defaultValue={exercise.target_reps} required />
-                  <div className="col-span-2"><Input label="Default weight (lb)" name="defaultWeight" type="number" min="0" step="0.25" defaultValue={exercise.default_weight?.toString() ?? ""} /></div>
+                  <div className="col-span-2"><Input label="Default weight (lb)" name="defaultWeight" type="number" min="0" step="0.25" defaultValue={exercise.default_weight?.toString() ?? ""} /></div></>}
                   <div className="col-span-2"><Input label="Notes" name="notes" defaultValue={exercise.notes ?? ""} /></div>
                   <SubmitButton className="col-span-2 min-h-11 rounded-lg bg-slate-100 font-bold text-slate-950">Save exercise</SubmitButton>
                 </form>
@@ -66,6 +68,7 @@ export default async function PlanDetailPage({ params, searchParams }: Props) {
               </div>
             </details>) : <p className="text-sm text-slate-500">No exercises yet.</p>}</div>
 
+            <details className="mt-4 rounded-xl border border-accent-400/30 p-3"><summary className="flex min-h-11 cursor-pointer items-center font-semibold text-accent-400">+ Add cardio</summary><form action={addCardioExercise} className="mt-3 space-y-3"><Hidden name="planId" value={plan.id}/><Hidden name="dayId" value={day.id}/><label className="block text-sm">Activity<select name="name" className="mt-2 min-h-12 w-full rounded-xl bg-slate-950 px-3">{CARDIO_OPTIONS.map(name=><option key={name}>{name}</option>)}</select></label><Input label="Target minutes" name="minutes" type="number" min="0.1" step="0.1" defaultValue="20" required/><SubmitButton className="min-h-12 w-full rounded-xl bg-accent-400 font-bold text-slate-950">Add cardio</SubmitButton></form></details>
             <details className="mt-4 rounded-xl border border-dashed border-slate-700 p-3"><summary className="flex min-h-10 cursor-pointer items-center font-semibold text-accent-400">+ Add exercise</summary>
               <form action={addExercise} className="mt-3 grid grid-cols-2 gap-3"><Hidden name="planId" value={plan.id} /><Hidden name="dayId" value={day.id} />
                 <div className="col-span-2"><Input label="Exercise name" name="name" required /></div><Input label="Sets" name="sets" type="number" min="1" defaultValue="3" required /><Input label="Target reps" name="targetReps" placeholder="8-12" required />
@@ -79,7 +82,7 @@ export default async function PlanDetailPage({ params, searchParams }: Props) {
       <details className="mt-5 max-w-xl rounded-2xl border border-dashed border-slate-700 p-4"><summary className="flex min-h-11 cursor-pointer items-center font-bold text-accent-400">+ Add workout day</summary><form action={addWorkoutDay} className="mt-4 space-y-3"><Hidden name="planId" value={plan.id} /><Input label="Day name" name="name" placeholder="Push" required /><SubmitButton className="min-h-11 w-full rounded-lg bg-accent-400 font-bold text-slate-950">Add day</SubmitButton></form></details>
     </section>
 
-    <form action={deletePlanAction} className="mt-12 max-w-xl border-t border-slate-800 pt-8"><Hidden name="planId" value={plan.id} /><ConfirmSubmitButton className="min-h-12 w-full rounded-xl border border-red-400/30 font-semibold text-red-300" message={`Delete ${plan.name}? This also deletes its days and exercises.`}>Delete plan</ConfirmSubmitButton></form>
+    <form action={deletePlanAction} className="mt-12 max-w-xl border-t border-slate-800 pt-8"><Hidden name="planId" value={plan.id} /><ConfirmSubmitButton className="min-h-12 w-full rounded-xl border border-red-400/30 font-semibold text-red-300" message={`Delete ${plan.name}? Its days and exercises will be removed. Workout history and the current session stay saved.`}>Delete plan</ConfirmSubmitButton></form>
   </main>;
 }
 

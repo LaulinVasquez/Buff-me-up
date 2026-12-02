@@ -13,7 +13,7 @@ export function SetLogger({ workoutId, exercise, action }: Props) {
   }, { status: "idle" });
   const dirty = JSON.stringify(sets) !== saved;
   const update = (index: number, patch: Partial<typeof sets[number]>) => setSets(current => current.map((set, i) => i === index ? { ...set, ...patch } : set));
-  return <form action={submit} onReset={event => event.preventDefault()} className="mt-5" data-unsaved-sets={dirty} aria-label={`Log sets for ${exercise.name}`}>
+  return <form action={submit} onReset={event => event.preventDefault()} className="mt-5" data-unsaved-sets={dirty} data-saving-workout={pending} aria-label={`Log sets for ${exercise.name}`}>
     <input type="hidden" name="workoutId" value={workoutId} /><input type="hidden" name="exerciseId" value={exercise.id} /><input type="hidden" name="version" value={exercise.substitution_version} /><input type="hidden" name="revision" value={exercise.log_revision} /><input type="hidden" name="sets" value={JSON.stringify(sets)} />
     <p className="text-xs text-slate-400">Actual sets · weight in lb. Leave weight blank for unweighted work.</p>
     {exercise.weight !== null && (!Array.isArray(exercise.logged_sets) || !exercise.logged_sets.length) ? <p className="mt-2 text-xs text-slate-400">Earlier exercise weight: {exercise.weight} lb. Reps were not recorded.</p> : null}

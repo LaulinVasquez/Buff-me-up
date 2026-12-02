@@ -6,6 +6,9 @@ Buff Me Up is a mobile-first gym tracking SaaS with authentication, plan managem
 
 - Google sign-in and protected user data
 - Account-saved accent themes with live preview, explicit save/cancel and reset in Profile → Appearance
+- Multiple saved workout plans on Home, with day selection, a default plan, and confirmed removal
+- Timed cardio entries and atomic save-and-finish for pending workout logs
+- Simplified food diary with optional meal-planning details
 - Recommended and custom workout plans
 - Ordered workout days and editable exercises
 - Refresh-safe workout execution, weights, and completion tracking
@@ -154,3 +157,5 @@ Apply pending migrations 14–18 before deploying this nutrition version. For an
 Optional server variables: `USDA_FDC_API_KEY` for USDA search/details; `OPENAI_API_KEY` and an explicit `OPENAI_NUTRITION_MODEL` for AI assistance. Never use a NEXT_PUBLIC_ prefix. Manual meal entry/logging and the regular planner work without external keys. AI requires versioned user consent and an explicit request. No external keys or real user-data calls were used in development tests. Live USDA/OpenAI and signed-in/device acceptance remain pending. See `docs/NUTRITION_RELEASE_REPORT_2026-11-04.md`.
 
 Meal discovery adds five styles, 43 app-authored recipe ideas, distinct-choice and paired-day rhythms, review/edit/preparation flows and an atomic new-recipe/week save. Migration 18 is required; no new provider variable. Exact SQL, source/AI boundaries, validation and staging handoff: `docs/MEAL_DISCOVERY_VARIETY.md`.
+
+Latest workout/meal updates and migration 20: [Simpler meals and flexible workouts](docs/SIMPLER_MEALS_FLEXIBLE_WORKOUTS.md).

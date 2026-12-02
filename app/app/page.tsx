@@ -1,3 +1,7 @@
+import { getPlansWithDays } from "@/lib/workouts/plans";
+import { deletePlanAction } from "./plan/actions";
+import { ConfirmSubmitButton } from "@/components/forms/confirm-submit-button";
+import { startSelectedWorkoutAction } from "./workout/actions";
 import { WeeklyReview } from "@/components/progress/weekly-review";
 import { getProgressReviewData } from "@/lib/progress/service";
 import Link from "next/link";
@@ -14,11 +18,12 @@ type Props = Readonly<{ searchParams: Promise<{ cancelled?: string; error?: stri
 
 export default async function ApplicationHome({ searchParams }: Props) {
   const query = await searchParams;
-  const [review, selection, latest, stats] = await Promise.all([
+  const [review, selection, latest, stats, plans] = await Promise.all([
     getProgressReviewData().catch(() => null),
     getNextWorkoutDay().catch(() => ({ plan: null, day: null, currentWorkout: null })),
     getLatestCompletedWorkout().catch(() => null),
     getWorkoutStatsData().catch(() => ({ totalWorkouts: 0, attendanceTimestamps: [] })),
+    getPlansWithDays().catch(() => null),
   ]);
   const exercises = selection.day ? [...selection.day.gym_exercises].sort((a, b) => a.exercise_order - b.exercise_order) : [];
   const currentExercises = selection.currentWorkout?.gym_workout_exercises.filter(item => !item.deferred) ?? [];
@@ -30,7 +35,7 @@ export default async function ApplicationHome({ searchParams }: Props) {
     <p className="mt-5 text-xs font-bold uppercase tracking-wider text-slate-500">Today&apos;s workout</p>
     <h1 className="mt-1 text-3xl font-black tracking-tight">{selection.currentWorkout?.name ?? selection.day?.name ?? "Ready when you are."}</h1>
     {query.cancelled ? <Notice>Workout cancelled. Your plan sequence was not advanced.</Notice> : null}
-    {query.error ? <p className="mt-5 rounded-xl bg-red-400/10 p-4 text-sm text-red-200">We couldn&apos;t start that workout. Please try again.</p> : null}
+    {query.error ? <p className="mt-5 rounded-xl bg-red-400/10 p-4 text-sm text-red-200">We couldn&apos;t start that workout. Finish or cancel any current session, then try again. If it continues, the workout database update may be needed.</p> : null}
     <ConsistencySummary compact timestamps={stats.attendanceTimestamps} />
     {latest?.completed_at ? <CompletedTodayBanner completedAt={latest.completed_at} name={latest.name} startedAt={latest.started_at} /> : null}
 
@@ -51,6 +56,10 @@ export default async function ApplicationHome({ searchParams }: Props) {
     {latest && !selection.currentWorkout ? <section className="rounded-2xl border border-slate-800 p-5"><p className="text-xs font-bold uppercase tracking-wider text-slate-500">Most recent</p><div className="mt-2 flex items-center justify-between"><span><strong className="block">{latest.name} ✓</strong><span className="text-sm text-slate-500">{latest.completed_at ? <LocalDateTime mode="date" value={latest.completed_at} /> : null}</span></span><span className="text-sm font-semibold text-success-400">Complete</span></div></section> : null}
       <section className="rounded-3xl border border-slate-800 bg-slate-900/40 p-5"><h2 className="text-lg font-bold">Your routine</h2><p className="mt-2 text-sm leading-6 text-slate-400">{selection.plan?.name ?? "Build a plan that works for you."}</p><div className="mt-4 grid gap-2"><Link className="flex min-h-12 items-center justify-between rounded-xl bg-slate-800/70 px-4 text-sm font-semibold" href="/app/plan">Manage plans <span aria-hidden="true">↗</span></Link><Link className="flex min-h-12 items-center justify-between rounded-xl bg-slate-800/70 px-4 text-sm font-semibold" href="/app/history">View progress <span aria-hidden="true">↗</span></Link></div></section>
     </aside></div>
+    <section className="mt-8" aria-label="Your workout plans"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Your plans</h2><Link href="/app/plan" className="flex min-h-12 items-center rounded-xl bg-accent-400 px-4 font-bold text-slate-950">+ Add another plan</Link></div><p className="mt-2 text-sm text-slate-400">Keep two or more plans and choose any workout day. Your default plan supplies the next workout above.</p>
+    {selection.currentWorkout ? <p className="mt-3 text-sm text-amber-200">Finish or cancel your current workout before starting another. You can still add or edit plans.</p> : null}
+    {plans === null ? <p role="alert" className="mt-4 text-sm text-red-300">Plans couldn’t load. Reload to try again.</p> : <div className="mt-4 grid gap-4 md:grid-cols-2">{plans.map(plan=><article key={plan.id} className="min-w-0 rounded-2xl border border-slate-800 bg-slate-900/60 p-5"><h3 className="break-words text-lg font-bold">{plan.name}</h3><p className="mt-1 text-xs text-accent-300">{plan.is_active ? "Default plan" : "Saved plan"}</p>{plan.days.length ? <form action={startSelectedWorkoutAction} className="mt-4"><label className="text-sm">Workout day<select name="dayId" className="mt-2 min-h-12 w-full rounded-xl bg-slate-950 px-3">{plan.days.map(day=><option key={day.id} value={day.id}>{day.name}</option>)}</select></label><SubmitButton disabled={!!selection.currentWorkout} className="mt-3 min-h-12 w-full rounded-xl bg-accent-400 font-bold text-slate-950 disabled:opacity-40" pendingLabel="Starting…">Start this workout</SubmitButton></form> : <p className="mt-3 text-sm text-slate-400">Add a day and exercises to get started.</p>}<Link href={`/app/plan/${plan.id}`} className="mt-2 flex min-h-11 items-center text-sm text-accent-300">Edit plan & add cardio</Link><form action={deletePlanAction}><input type="hidden" name="planId" value={plan.id}/><ConfirmSubmitButton className="min-h-11 text-sm text-red-300" message={`Remove ${plan.name}? Its days and exercises will be removed. Your workout history and current session stay saved.`}>Remove plan</ConfirmSubmitButton></form></article>)}</div>}
+    </section>
     {review ? <WeeklyReview {...review} timestamps={stats.attendanceTimestamps} /> : <p className="mt-6 text-sm text-slate-400">Weekly review is temporarily unavailable.</p>}
   </main>;
 }

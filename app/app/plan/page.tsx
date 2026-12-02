@@ -22,9 +22,9 @@ export default async function PlanPage({ searchParams }: Props) {
 
     <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6"><div className="min-w-0">
     <section className="mt-10">
-      <h2 className="text-xl font-bold">Active plan</h2>
+      <h2 className="text-xl font-bold">Default plan</h2>
       <div className="mt-4 space-y-3">
-        {activePlan ? <PlanLink plan={activePlan} /> : <p className="rounded-2xl border border-dashed border-slate-700 p-5 text-slate-400">No active plan. Open one of your plans below to activate it.</p>}
+        {activePlan ? <PlanLink plan={activePlan} /> : <p className="rounded-2xl border border-dashed border-slate-700 p-5 text-slate-400">No default plan. Open one of your plans below to activate it.</p>}
       </div>
     </section>
 
@@ -79,5 +79,5 @@ function Notice({ children, tone }: Readonly<{ children: React.ReactNode; tone: 
   return <p className={`mt-5 rounded-xl p-4 text-sm ${tone === "success" ? "bg-success-400/10 text-success-300" : "bg-red-400/10 text-red-200"}`}>{children}</p>;
 }
 function PlanLink({ plan }: Readonly<{ plan: Awaited<ReturnType<typeof getPlans>>[number] }>) {
-  return <Link className={`flex min-h-16 items-center justify-between rounded-2xl border p-4 hover:border-slate-600 ${plan.isActive ? "border-accent-400/30 bg-accent-400/10" : "border-slate-800 bg-slate-900/70"}`} href={`/app/plan/${plan.id}`}><span><strong className="block">{plan.name}</strong><span className="text-sm capitalize text-slate-500">{plan.source} plan</span></span><span className={`rounded-full px-3 py-1 text-xs font-bold ${plan.isActive ? "bg-accent-400 text-slate-950" : "bg-slate-800 text-slate-400"}`}>{plan.isActive ? "Active" : "Manage"}</span></Link>;
+  return <Link className={`flex min-h-16 items-center justify-between rounded-2xl border p-4 hover:border-slate-600 ${plan.isActive ? "border-accent-400/30 bg-accent-400/10" : "border-slate-800 bg-slate-900/70"}`} href={`/app/plan/${plan.id}`}><span><strong className="block">{plan.name}</strong><span className="text-sm capitalize text-slate-500">{plan.source} plan</span></span><span className={`rounded-full px-3 py-1 text-xs font-bold ${plan.isActive ? "bg-accent-400 text-slate-950" : "bg-slate-800 text-slate-400"}`}>{plan.isActive ? "Default" : "Manage"}</span></Link>;
 }
