@@ -26,9 +26,9 @@ export default async function WorkoutHistoryDetail({ params }: Props) {
     <section className="mt-7 grid max-w-xl grid-cols-2 gap-3"><Stat label="Exercises" value={String(exercises.filter(item=>!item.deferred).length)} /><Stat label="Completed" value={`${completedCount} / ${exercises.filter(item=>!item.deferred).length}`} /></section>
     <section className="mt-9 grid items-start gap-4 md:grid-cols-2"><h2 className="text-xl font-bold md:col-span-2">Exercise snapshots</h2>
       {exercises.map((exercise) => <article className="min-w-0 rounded-2xl border border-slate-800 bg-slate-900/70 p-5" key={exercise.id}>
-        <div className="flex items-start justify-between gap-3"><div><h3 className="font-bold">{exercise.completed ? "✓ " : ""}{exercise.name}</h3><p className="mt-1 text-sm text-slate-500">{exercise.target_sets ?? "—"} sets × {exercise.target_reps ?? "—"}</p></div><strong className="shrink-0 text-accent-400">{exercise.weight !== null ? `${exercise.weight} lb` : "No weight"}</strong></div>
+        <div className="flex items-start justify-between gap-3"><div><h3 className="font-bold">{exercise.completed ? "✓ " : ""}{exercise.name}</h3><p className="mt-1 text-sm text-slate-500">{exercise.exercise_type === "cardio" ? "Cardio" : `${exercise.target_sets ?? "—"} sets × ${exercise.target_reps ?? "—"}`}</p></div><strong className="shrink-0 text-accent-400">{exercise.exercise_type === "cardio" ? (exercise.completed ? "Complete" : "Incomplete") : exercise.weight !== null ? `${exercise.weight} lb` : "No weight"}</strong></div>
         {exercise.deferred ? <p className="mt-3 text-sm text-amber-300">Set aside for this session · not completed</p> : null}
-        <SetSummary value={exercise.logged_sets} />
+        {exercise.exercise_type === "cardio" ? <p className="mt-3 text-sm">{exercise.logged_duration_minutes === null ? "Duration not recorded" : `${exercise.logged_duration_minutes} min recorded`} · {exercise.target_duration_minutes} min planned</p> : <SetSummary value={exercise.logged_sets} />}
         <SubstitutionHistory history={exercise.substitution_history} />
       </article>)}
     </section>

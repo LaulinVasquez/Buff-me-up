@@ -114,3 +114,29 @@ test("an export failure aborts the download instead of returning a partial succe
  const client=createClient<Database>("http://127.0.0.1:55999","synthetic-test-key",{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:async()=>new Response(JSON.stringify({message:"Unavailable"}),{status:500,headers:{"Content-Type":"application/json"}})}});
  await assert.rejects(exportAccount(client,"owner",reviewNow),/could not be completed/);
 });
+
+import { validPendingLogs, workoutSaveError } from "../lib/workouts/completion";
+import { validCardioMinutes } from "../lib/workouts/cardio";
+test("completion validates mixed pending logs without accepting incomplete completed sets or duplicate exercise saves", () => {
+  const id="00000000-0000-0000-0000-000000000001";
+  const strength={type:"strength",id,revision:0,version:0,sets:[{set:1,reps:8,weight:null,completed:true}]};
+  const cardio={type:"cardio",id:"00000000-0000-0000-0000-000000000002",revision:0,minutes:12.5,completed:true};
+  assert.equal(validPendingLogs([strength,cardio]),true);
+  assert.equal(validPendingLogs([strength,strength]),false);
+  assert.equal(validPendingLogs([{...strength,sets:[{set:1,reps:null,weight:null,completed:true}]}]),false);
+  assert.equal(validPendingLogs([{...cardio,minutes:0}]),false);
+  assert.equal(validPendingLogs([{...cardio,revision:-1}]),false);
+  assert.equal(validPendingLogs([]),true);
+});
+test("cardio accepts fractional minutes and rejects nonfinite or excessive durations",()=>{
+  for(const n of [0,-1,601,NaN,Infinity])assert.equal(validCardioMinutes(n),false);
+  for(const n of [0.1,15,600])assert.equal(validCardioMinutes(n),true);
+  assert.match(workoutSaveError("PGRST202"),/migration 20261202000000/);
+});
+
+test("short-session preview keeps partially logged cardio and uses planned minutes",()=>{
+  const items=[{id:"run",name:"Run",target_sets:1,target_duration_minutes:20,logged_duration_minutes:5,completed:false,logged_sets:[],deferred:false,exercise_order:0,updated_at:"now"},{id:"bike",name:"Bike",target_sets:1,target_duration_minutes:40,logged_duration_minutes:null,completed:false,logged_sets:[],deferred:false,exercise_order:1,updated_at:"now"}];
+  assert.equal(adaptationPreview(items,"comeback").protectedCount,1);
+  assert.equal(adaptationPreview(items,"short",15).keepIds.includes("run"),true);
+  assert.equal(adaptationPreview([items[1]],"full").estimatedMinutes,43);
+});

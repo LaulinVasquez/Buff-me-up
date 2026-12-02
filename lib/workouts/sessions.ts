@@ -43,6 +43,13 @@ export async function getNextWorkoutDay() {
   return { plan, day, currentWorkout };
 }
 
+export async function startWorkoutDay(dayId: string) {
+  const { supabase } = await getAuthenticatedWorkoutClient();
+  const { data, error } = await supabase.rpc("gym_start_workout", { target_day_id: dayId });
+  assertNoError(error, "Unable to start workout");
+  return data;
+}
+
 export async function startNextWorkout() {
   const selection = await getNextWorkoutDay();
   if (selection.currentWorkout) return selection.currentWorkout.id;

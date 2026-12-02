@@ -86,6 +86,9 @@ try {
   runFile("tests/database/adaptations.sql");
   console.log("PASS: reviewed session scope, retained work/plans, restore, stale review, finalization and RLS");
 
+  runFile("tests/database/flexible-workouts.sql");
+  console.log("PASS: multiple saved plans, cardio logging, atomic completion, retry, rollback and owner isolation");
+
   runFile("tests/database/sets.sql");
   console.log("PASS: actual set persistence, validation, conflicts, substitution archives, finalization and RLS");
 
@@ -150,6 +153,16 @@ try {
     child.on("close", (code) => resolve({ code, output }));
     child.stdin.end(source);
   });
+  const timedUser="set role authenticated; set request.jwt.claim.sub='00000000-0000-0000-0000-000000000081';";
+  const timedFixture=sql(`${timedUser} insert into public.gym_workouts(user_id,name,status) values(auth.uid(),'Concurrent timed finish','in_progress') returning id;`).match(/[0-9a-f]{8}-[0-9a-f-]{27}/)?.[0];
+  const timedExercise=sql(`${timedUser} insert into public.gym_workout_exercises(workout_id,name,exercise_order,exercise_type,target_duration_minutes) values('${timedFixture}','Bike',0,'cardio',20) returning id;`).match(/[0-9a-f]{8}-[0-9a-f-]{27}/)?.[0];
+  if(!timedFixture||!timedExercise)throw new Error("Missing timed concurrency fixture");
+  const pendingTimed=JSON.stringify([{type:"cardio",id:timedExercise,revision:0,minutes:12.5,completed:true}]);
+  const timedResults=await Promise.all(Array.from({length:4},()=>runAsync(`${timedUser} select public.gym_finish_workout('${timedFixture}','${pendingTimed}');`)));
+  if(timedResults.some(result=>result.code!==0))throw new Error("Concurrent save-and-finish retries failed");
+  sql(`${timedUser} select test.assert((select completed and logged_duration_minutes=12.5 and log_revision=1 from public.gym_workout_exercises where id='${timedExercise}'),'Concurrent finish must save cardio exactly once');`);
+  console.log("PASS: concurrent atomic cardio save-and-finish retries persist one log revision");
+
   const finalize = runAsync(`${asUser} begin; select public.gym_set_workout_status('${workoutId}', 'completed'); select pg_sleep(1); commit;`);
   // Wait for the finalizer's transaction to hold a row lock, rather than racing a fixed delay.
   let finalizerReady = false;

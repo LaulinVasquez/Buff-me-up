@@ -2,14 +2,17 @@ import { getActiveGymSetup } from "@/lib/gyms/service";
 import { gymExerciseKey } from "@/lib/gyms/preferences";
 import { ExerciseGymNotes } from "@/components/gyms/exercise-notes";
 import { saveGymNoteAction } from "../note-actions";
+import { WorkoutSaveBoundary } from "@/components/workout/save-boundary";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ConfirmSubmitButton } from "@/components/forms/confirm-submit-button";
-import { SubmitButton } from "@/components/forms/submit-button";
+import { FinishWorkout } from "@/components/workout/finish-workout";
+import { CardioLogger } from "@/components/workout/cardio-logger";
+import { saveAndFinishWorkoutAction } from "../completion-actions";
 import { LocalDate, LocalDateTime } from "@/components/local-date";
 import { exerciseCatalog } from "@/data/exercise-catalog";
 import { getPreviousExerciseWeight, getWorkout } from "@/lib/workouts/sessions";
-import { cancelWorkoutAction, finishWorkoutAction } from "../actions";
+import { cancelWorkoutAction } from "../actions";
 import { WorkoutLayout } from "@/components/workout/workout-layout";
 import { ExerciseSwap } from "@/components/workout/exercise-swap";
 import { SubstitutionHistory } from "@/components/workout/substitution-history";
@@ -20,7 +23,7 @@ import { SessionAdaptations } from "@/components/workout/session-adaptations";
 import { adaptWorkoutAction } from "../adaptation-actions";
 import { RestTimer } from "@/components/workout/rest-timer";
 import { UnsavedWorkoutGuard } from "@/components/workout/unsaved-guard";
-import { saveSetsAction } from "../set-actions";
+import { saveSetsAction, saveCardioAction } from "../set-actions";
 
 type Props = Readonly<{ params: Promise<{ workoutId: string }>; searchParams: Promise<{ error?: string }> }>;
 
@@ -41,7 +44,7 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
   if (workout.status === "completed") return <CompletedWorkout workout={workout} exerciseCount={exercises.length} />;
   if (workout.status === "cancelled") return <StatusMessage title="Workout cancelled" message="This session remains saved but does not advance your plan." />;
 
-  return <main className="pb-40 lg:pb-8"><UnsavedWorkoutGuard />
+  return <WorkoutSaveBoundary><main className="pb-40 lg:pb-8"><UnsavedWorkoutGuard />
     <header className="sticky top-[env(safe-area-inset-top)] z-10 -mx-5 border-b border-slate-800 bg-slate-950/95 px-5 pb-4 pt-5 backdrop-blur sm:-mx-8 sm:px-8 lg:static lg:mx-0 lg:rounded-b-2xl">
       <LocalDate className="text-xs font-bold uppercase tracking-[0.16em] text-accent-400" />
       <div className="mt-2 flex items-end justify-between gap-4"><div><p className="text-xs text-slate-500">Workout in progress</p><h1 className="text-2xl font-black">{workout.name}</h1></div><p className="text-sm font-semibold">{completeCount} / {exercises.length}</p></div>
@@ -55,8 +58,8 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
     <p className="mt-4 text-sm text-slate-400">Gym setup: {gymSetup === undefined ? "Temporarily unavailable" : gymSetup?.gym.name ?? "None selected"} · <Link className="text-accent-300" href="/app/profile#personal-gyms">Change gym</Link></p>
     <RestTimer />
     <WorkoutLayout actions={<>
-      <form action={finishWorkoutAction} data-leaves-workout="true"><input name="workoutId" type="hidden" value={workout.id} />{completeCount < exercises.length ? <ConfirmSubmitButton className="min-h-14 w-full rounded-xl bg-accent-400 font-black text-slate-950" message={`${exercises.length - completeCount} exercises are incomplete. Finish anyway?`}>Finish workout</ConfirmSubmitButton> : <SubmitButton className="min-h-14 w-full rounded-xl bg-accent-400 font-black text-slate-950">Finish workout</SubmitButton>}</form>
-      <form data-leaves-workout="true" action={cancelWorkoutAction} className="mt-2"><input name="workoutId" type="hidden" value={workout.id} /><ConfirmSubmitButton className="min-h-11 w-full text-sm font-semibold text-red-300" message="Cancel this workout? Progress stays saved, but it will not count as completed.">Cancel workout</ConfirmSubmitButton></form>
+      <FinishWorkout workoutId={workout.id} action={saveAndFinishWorkoutAction}/>
+      <form action={cancelWorkoutAction} className="mt-2"><input name="workoutId" type="hidden" value={workout.id}/><ConfirmSubmitButton className="min-h-11 w-full text-sm font-semibold text-red-300" message="Cancel this workout? Saved progress stays in History. Unsaved entries on this screen will be discarded. You can then start another plan.">Cancel workout</ConfirmSubmitButton></form>
     </>}>
       {exercises.map((exercise, index) => {
         const replacement = readSubstitutionDetails(exercise.substitution_details);
@@ -64,19 +67,19 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
         const source = getSwapSource(exercise);
         const gymNote = gymSetup?.notes.find(note => note.exercise_key === gymExerciseKey(exercise.name));
         return <article className={`min-w-0 rounded-3xl border p-5 transition-colors ${exercise.completed ? "border-success-400/30 bg-success-400/10" : "border-slate-800 bg-slate-900/80"}`} key={`${exercise.id}-${exercise.substitution_version}`}>
-          <div className="flex items-start justify-between gap-3"><div><h2 className="text-xl font-bold">{exercise.completed ? "✓ " : ""}{exercise.name}</h2><p className="mt-1 text-sm text-slate-400">{exercise.target_sets ?? "—"} sets × {exercise.target_reps ?? "—"}</p></div><span className="shrink-0 rounded-full bg-slate-950/60 px-2.5 py-1 text-xs text-slate-400">{index + 1}/{exercises.length}</span></div>
+          <div className="flex items-start justify-between gap-3"><div><h2 className="text-xl font-bold">{exercise.completed ? "✓ " : ""}{exercise.name}</h2><p className="mt-1 text-sm text-slate-400">{exercise.exercise_type === "cardio" ? `${exercise.target_duration_minutes} min cardio` : `${exercise.target_sets ?? "—"} sets × ${exercise.target_reps ?? "—"}`}</p></div><span className="shrink-0 rounded-full bg-slate-950/60 px-2.5 py-1 text-xs text-slate-400">{index + 1}/{exercises.length}</span></div>
           {previousWeights[index] !== null ? <div className="mt-4 rounded-xl bg-slate-950/60 p-3"><p className="text-xs font-bold uppercase tracking-wider text-slate-500">Last time</p><p className="mt-1 font-bold text-slate-200">{previousWeights[index]} lb</p></div> : null}
           {source.equipment ? <p className="mt-3 text-xs text-slate-400">{source.equipment}</p> : null}
           <SubstitutionHistory history={exercise.substitution_history} />
-          <SetLogger key={`${exercise.id}-${exercise.substitution_version}-${exercise.log_revision}`} action={saveSetsAction} exercise={exercise} workoutId={workout.id} />
+          {exercise.exercise_type === "cardio" ? <CardioLogger key={`${exercise.id}-${exercise.log_revision}`} action={saveCardioAction} exercise={exercise} workoutId={workout.id}/> : <SetLogger key={`${exercise.id}-${exercise.substitution_version}-${exercise.log_revision}`} action={saveSetsAction} exercise={exercise} workoutId={workout.id} />}
           {metadata ? <details className="mt-3"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-slate-400">Exercise details</summary><div className="rounded-xl bg-slate-950/60 p-4 text-sm"><p className="font-semibold text-accent-400">{metadata.muscleGroup} · {metadata.equipment}</p><ol className="mt-3 list-decimal space-y-2 pl-5 text-slate-300">{metadata.instructions.map((step) => <li key={step}>{step}</li>)}</ol></div></details> : null}
           {gymSetup ? <ExerciseGymNotes key={`${gymSetup.gym.id}-${exercise.id}-${gymNote?.updated_at ?? "new"}`} gym={gymSetup.gym} note={gymNote} exercise={exercise} workoutId={workout.id} action={saveGymNoteAction} /> : null}
-          <ExerciseSwap savedGym={gymSetup?.gym} preferredId={gymNote?.preferred_exercise_id} key={`${exercise.id}-${exercise.updated_at}`} action={swapExerciseAction} exercise={exercise} exercises={exercises} workoutId={workout.id} />
+          {exercise.exercise_type !== "cardio" ? <ExerciseSwap savedGym={gymSetup?.gym} preferredId={gymNote?.preferred_exercise_id} key={`${exercise.id}-${exercise.updated_at}`} action={swapExerciseAction} exercise={exercise} exercises={exercises} workoutId={workout.id} /> : null}
         </article>;
       })}
       {deferred.length ? <section className="rounded-2xl border border-dashed border-slate-700 p-5 md:col-span-full"><h2 className="font-bold">Set aside for this session</h2><ul className="mt-3 space-y-1 text-sm text-slate-400">{deferred.map(item => <li key={item.id}>{item.name}</li>)}</ul><p className="mt-3 text-xs text-slate-400">These are saved in History as set aside, rather than completed. Restore the full session above to include them today.</p></section> : null}
     </WorkoutLayout>
-  </main>;
+  </main></WorkoutSaveBoundary>;
 }
 
 function CompletedWorkout({ workout, exerciseCount }: Readonly<{ workout: { name: string; started_at: string; completed_at: string | null }; exerciseCount: number }>) {

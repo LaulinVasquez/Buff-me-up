@@ -1,5 +1,6 @@
 "use server";
 
+import { CARDIO_OPTIONS, validCardioMinutes } from "@/lib/workouts/cardio";
 import { nextOrder } from "@/lib/workouts/ordering";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -102,10 +103,29 @@ export async function addExercise(form: FormData) {
   revalidatePath(path(planId));
 }
 
+export async function addCardioExercise(form: FormData) {
+  const planId = text(form, "planId");
+  try {
+    const plan = await getPlan(planId);
+    const day = plan.gym_workout_days.find(item=>item.id===text(form,"dayId"));
+    const name = text(form,"name"); const minutes = Number(text(form,"minutes"));
+    if (!day || !CARDIO_OPTIONS.includes(name as typeof CARDIO_OPTIONS[number]) || !validCardioMinutes(minutes)) throw new Error("Invalid cardio");
+    await createExercise(day.id, { name, exercise_type:"cardio", target_duration_minutes:minutes, sets:1, target_reps:`${minutes} min`, exercise_order:nextOrder(day.gym_exercises.map(item=>item.exercise_order)) });
+  } catch { redirect(path(planId, "cardio_create")); }
+  revalidatePath(path(planId)); revalidatePath("/app");
+}
+
 export async function editExercise(form: FormData) {
   const planId = text(form, "planId");
   try {
-    await updateExercise(text(form, "exerciseId"), { name: text(form, "name"), sets: positiveInteger(form, "sets"), target_reps: text(form, "targetReps"), default_weight: weight(form), notes: optionalText(form, "notes") });
+    const plan = await getPlan(planId);
+    const exercise = plan.gym_workout_days.flatMap(day=>day.gym_exercises).find(item=>item.id===text(form,"exerciseId"));
+    if (!exercise) throw new Error("Exercise not found");
+    if (exercise.exercise_type === "cardio") {
+      const minutes = Number(text(form,"minutes"));
+      if (!validCardioMinutes(minutes)) throw new Error("Invalid minutes");
+      await updateExercise(exercise.id, { name:text(form,"name"), target_duration_minutes:minutes, target_reps:`${minutes} min`, notes:optionalText(form,"notes") });
+    } else await updateExercise(text(form, "exerciseId"), { name: text(form, "name"), sets: positiveInteger(form, "sets"), target_reps: text(form, "targetReps"), default_weight: weight(form), notes: optionalText(form, "notes") });
   } catch { redirect(path(planId, "exercise_update")); }
   revalidatePath(path(planId));
 }

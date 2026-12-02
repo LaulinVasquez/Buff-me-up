@@ -9,7 +9,7 @@ type PlanUpdate = Pick<PlanInsert, "name" | "description">;
 type DayInsert = Omit<Database["public"]["Tables"]["gym_workout_days"]["Insert"], "plan_id">;
 type DayUpdate = Partial<Pick<DayInsert, "name" | "day_order">>;
 type ExerciseInsert = Omit<Database["public"]["Tables"]["gym_exercises"]["Insert"], "workout_day_id">;
-type ExerciseUpdate = Partial<Pick<ExerciseInsert, "name" | "sets" | "target_reps" | "default_weight" | "exercise_order" | "notes">>;
+type ExerciseUpdate = Partial<Pick<ExerciseInsert, "name" | "sets" | "target_reps" | "default_weight" | "exercise_order" | "notes" | "target_duration_minutes">>;
 
 export async function getPlans(): Promise<WorkoutPlan[]> {
   const { supabase } = await getAuthenticatedWorkoutClient();
@@ -20,7 +20,7 @@ export async function getPlans(): Promise<WorkoutPlan[]> {
 
 export async function getPlansWithDays() {
   const { supabase } = await getAuthenticatedWorkoutClient();
-  const { data, error } = await supabase.from("gym_workout_plans").select("id, name, gym_workout_days(id, name, day_order)").order("created_at", { ascending: false });
+  const { data, error } = await supabase.from("gym_workout_plans").select("id, name, is_active, gym_workout_days(id, name, day_order)").order("created_at", { ascending: false });
   assertNoError(error, "Unable to load workout plan days");
   return data.map((plan) => ({ ...plan, days: [...plan.gym_workout_days].sort((a, b) => a.day_order - b.day_order) }));
 }

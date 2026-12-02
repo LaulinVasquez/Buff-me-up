@@ -2,7 +2,18 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { cancelWorkout, finishWorkout, startNextWorkout, updateWorkoutExercise } from "@/lib/workouts/sessions";
+import { cancelWorkout, finishWorkout, startWorkoutDay, startNextWorkout, updateWorkoutExercise } from "@/lib/workouts/sessions";
+
+export async function startSelectedWorkoutAction(form: FormData) {
+  try {
+    const id = await startWorkoutDay(value(form, "dayId"));
+    revalidatePath("/app");
+    redirect(`/app/workout/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    redirect("/app?error=start_failed");
+  }
+}
 
 export async function startWorkoutAction() {
   try {
