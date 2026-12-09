@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache";
 import type { CatalogExercise, CatalogPage } from "@/types/catalog";
 import { fallbackExercises } from "./fallback";
 import { normalizeMuscle } from "./normalize";
-import { catalogRequest, searchLocalCatalog, type CatalogSearch } from "./search";
+import { catalogRequest, resolveCatalogSearch, searchLocalCatalog, type CatalogSearch } from "./search";
 
 const BASE_URL = process.env.EXERCISEDB_BASE_URL || "https://oss.exercisedb.dev/api/v1";
 type RemoteExercise = { exerciseId: string; name: string; gifUrl?: string; targetMuscles?: string[]; bodyParts?: string[]; secondaryMuscles?: string[]; equipments?: string[]; instructions?: string[] };
@@ -31,15 +31,27 @@ async function request<T>(path: string): Promise<T> {
 }
 
 export async function searchCatalog(options: CatalogSearch = {}): Promise<CatalogPage> {
+  options = resolveCatalogSearch(options);
   const { limit, path } = catalogRequest(options);
-  if (options.cursor?.startsWith("local:")) return searchLocalCatalog(fallbackExercises, options);
+  const local = (reason: "provider_error" | "provider_empty"): CatalogPage => {
+    const page = searchLocalCatalog(fallbackExercises, options);
+    return { ...page, fallbackReason: reason,
+      nextCursor: page.nextCursor?.replace("local:", `local-${reason}:`),
+      previousCursor: page.previousCursor?.replace("local:", `local-${reason}:`) };
+  };
+  const localCursor = options.cursor?.match(/^local-(provider_error|provider_empty):(\d+)$/);
+  if (localCursor) {
+    options = { ...options, cursor: `local:${localCursor[2]}` };
+    return local(localCursor[1] as "provider_error" | "provider_empty");
+  }
   try {
     const payload = await request<RemotePage>(path);
     if (!payload.success || !Array.isArray(payload.data) || !payload.meta) throw new Error("Invalid exercise response");
     const exercises = payload.data.map(adapt).filter((value): value is CatalogExercise => Boolean(value));
+    if (!exercises.length && !options.cursor && (options.query || options.muscle || options.equipment)) return local("provider_empty");
     return { exercises, total: payload.meta.total, limit, source: "exercisedb", nextCursor: payload.meta.nextCursor ?? undefined, previousCursor: payload.meta.previousCursor ?? undefined };
   } catch {
-    return searchLocalCatalog(fallbackExercises, { ...options, cursor: undefined });
+    return local("provider_error");
   }
 }
 

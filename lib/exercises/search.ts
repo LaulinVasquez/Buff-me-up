@@ -1,3 +1,4 @@
+import { MUSCLE_GROUPS } from "../../types/catalog";
 import type { CatalogExercise, CatalogPage, MuscleGroup } from "@/types/catalog";
 
 export type CatalogSearch = { query?: string; muscle?: string; equipment?: string; limit?: number; cursor?: string; direction?: "after" | "before" };
@@ -5,6 +6,23 @@ export const normalizeSearch = (text: string) => text.normalize("NFKD").replace(
 export function expandSearch(text: string) {
   return normalizeSearch(text).replace(/\bdb\b/g, "dumbbell").replace(/\bbb\b/g, "barbell").replace(/\brdl\b/g, "romanian deadlift").replace(/\bpull down\b/g, "pulldown").replace(/\bpush down\b/g, "pushdown");
 }
+const muscleAliases: Partial<Record<string, MuscleGroup>> = {
+  shoulder: "Shoulders", delts: "Shoulders", deltoid: "Shoulders", deltoids: "Shoulders",
+  lat: "Back", lats: "Back", "upper back": "Back", "lower back": "Back",
+  abs: "Abs/Core", core: "Abs/Core", quads: "Quadriceps", calf: "Calves",
+};
+
+export function resolveCatalogSearch(options: CatalogSearch): CatalogSearch {
+  const query = normalizeSearch((options.query ?? "").slice(0, 120));
+  const muscle = MUSCLE_GROUPS.find(group => normalizeSearch(group) === query) ?? (Object.hasOwn(muscleAliases, query) ? muscleAliases[query] : undefined);
+  if (!muscle || (options.muscle && options.muscle !== muscle)) return options;
+  return { ...options, query: "", muscle };
+}
+
+export function browseMuscle(current: { muscle: string; query: string; equipment: string }, selected: string) {
+  return { query: "", equipment: "", muscle: current.muscle === selected && !current.query && !current.equipment ? "" : selected };
+}
+
 const equipmentKey = (text: string) => normalizeSearch(text).replace(/\bdumbbells\b/g, "dumbbell").replace(/\bbody weight\b/g, "bodyweight");
 export function catalogEquipmentOptions(names: string[]) {
   const unique = new Map<string, string>();
@@ -13,11 +31,17 @@ export function catalogEquipmentOptions(names: string[]) {
 }
 const providerMuscle: Partial<Record<MuscleGroup, string>> = { Chest: "pectorals", Back: "lats", Shoulders: "delts", Biceps: "biceps", Triceps: "triceps", Quadriceps: "quads", Hamstrings: "hamstrings", Glutes: "glutes", Calves: "calves", "Abs/Core": "abs" };
 export function catalogRequest(options: CatalogSearch) {
+  options = resolveCatalogSearch(options);
   const limit = Number.isFinite(options.limit) ? Math.min(25, Math.max(1, Math.floor(options.limit!))) : 20;
   const params = new URLSearchParams({ limit: String(limit) });
   const query = expandSearch((options.query ?? "").slice(0, 120));
   if (query) params.set("name", query);
-  if (options.muscle && providerMuscle[options.muscle as MuscleGroup]) params.set("targetMuscles", providerMuscle[options.muscle as MuscleGroup]!);
+  const muscle = MUSCLE_GROUPS.find(group => group === options.muscle);
+  if (muscle === "Back" || muscle === "Shoulders" || muscle === "Chest") {
+    params.set("bodyParts", muscle.toLowerCase());
+  } else if (muscle && providerMuscle[muscle]) {
+    params.set("targetMuscles", providerMuscle[muscle]!);
+  }
   if (options.equipment) params.set("equipments", options.equipment);
   if (options.cursor) params.set(options.direction === "before" ? "before" : "after", options.cursor);
   return { limit, path: `/exercises?${params}` };
@@ -36,6 +60,7 @@ function nearWord(a: string, b: string) {
   return edits + (a.length - i) + (b.length - j) <= 1;
 }
 export function searchLocalCatalog(pool: CatalogExercise[], options: CatalogSearch): CatalogPage {
+  options = resolveCatalogSearch(options);
   const { limit } = catalogRequest(options);
   const query = expandSearch((options.query ?? "").slice(0, 120));
   const tokens = query.split(" ").filter(Boolean);
@@ -50,5 +75,5 @@ export function searchLocalCatalog(pool: CatalogExercise[], options: CatalogSear
   }).sort((a, b) => a.score - b.score || a.exercise.name.localeCompare(b.exercise.name) || a.exercise.id.localeCompare(b.exercise.id));
   const offset = options.cursor?.match(/^local:(\d+)$/)?.[1];
   const start = offset ? Math.min(Number(offset), Math.max(0, Math.floor((ranked.length - 1) / limit) * limit)) : 0;
-  return { exercises: ranked.slice(start, start + limit).map(item => item.exercise), total: ranked.length, limit, source: "fallback", fallbackReason: "provider_error", nextCursor: start + limit < ranked.length ? `local:${start + limit}` : undefined, previousCursor: start > 0 ? `local:${Math.max(0, start - limit)}` : undefined };
+  return { exercises: ranked.slice(start, start + limit).map(item => item.exercise), total: ranked.length, limit, source: "fallback", nextCursor: start + limit < ranked.length ? `local:${start + limit}` : undefined, previousCursor: start > 0 ? `local:${Math.max(0, start - limit)}` : undefined };
 }
