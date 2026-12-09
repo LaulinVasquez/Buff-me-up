@@ -10,7 +10,7 @@
   --color-success-400: #15803d;
 }
 
-:root { --background: #ffffff; --foreground: #0f172a; }
+:root { --background: #e9edf2; --foreground: #0f172a; }
 * { box-sizing: border-box; }
 html { background: var(--background); }
 body {
