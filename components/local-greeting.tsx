@@ -7,5 +7,5 @@ export function LocalGreeting() {
     const hour = new Date().getHours();
     return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   });
-  return <p className="mt-3 text-sm font-semibold text-slate-600" suppressHydrationWarning>{greeting}</p>;
+  return <p className="mt-3 text-sm font-semibold text-slate-700" suppressHydrationWarning>{greeting}</p>;
 }

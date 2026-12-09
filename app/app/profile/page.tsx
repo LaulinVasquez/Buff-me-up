@@ -37,13 +37,13 @@ export default async function ProfilePage() {
     <div className="mt-7 grid items-start gap-6 md:grid-cols-2">
     <section className="flex min-w-0 items-center gap-4 rounded-3xl border border-slate-200 bg-slate-50/70 p-5">
       {avatar ? <Image alt="" className="size-16 shrink-0 rounded-full object-cover" height={64} src={avatar} unoptimized width={64} /> : <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-accent-400 text-2xl font-black text-accent-ink">{name.charAt(0).toUpperCase()}</span>}
-      <div className="min-w-0"><h1 className="truncate text-xl font-bold">{name}</h1><p className="truncate text-sm text-slate-600">{user.email}</p><p className="mt-1 text-xs text-slate-500">Member since {profile?.created_at ? <LocalDateTime mode="date" value={profile.created_at} /> : "recently"}</p></div>
+      <div className="min-w-0"><h1 className="truncate text-xl font-bold">{name}</h1><p className="truncate text-sm text-slate-700">{user.email}</p><p className="mt-1 text-xs text-slate-700">Member since {profile?.created_at ? <LocalDateTime mode="date" value={profile.created_at} /> : "recently"}</p></div>
     </section>
-    <section className="space-y-3 md:col-start-2 md:row-span-2"><div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"><p className="text-xs font-bold uppercase text-slate-500">Total workouts</p><p className="mt-2 text-xl font-black">{stats.totalWorkouts}</p></div><ConsistencySummary timestamps={stats.attendanceTimestamps} /></section>
+    <section className="space-y-3 md:col-start-2 md:row-span-2"><div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"><p className="text-xs font-bold uppercase text-slate-700">Total workouts</p><p className="mt-2 text-xl font-black">{stats.totalWorkouts}</p></div><ConsistencySummary timestamps={stats.attendanceTimestamps} /></section>
     <form action={signOut} className="md:col-start-1 md:row-start-2"><SignOutButton className="min-h-12 w-full rounded-xl border border-slate-300 font-semibold text-slate-800"/></form>
     </div>
-    {gyms ? <GymSettings gyms={gyms} saveAction={saveGymAction} selectAction={selectGymAction} /> : <p className="mt-8 text-sm text-slate-600">Gym setups are temporarily unavailable.</p>}
-    {nutrition.available ? <NutritionPreferencesForm preferences={nutrition.preferences} action={saveNutritionPreferencesAction} /> : <p className="mt-6 text-sm text-slate-600">Nutrition preferences are unavailable. Try again later.</p>}
+    {gyms ? <GymSettings gyms={gyms} saveAction={saveGymAction} selectAction={selectGymAction} /> : <p className="mt-8 text-sm text-slate-700">Gym setups are temporarily unavailable.</p>}
+    {nutrition.available ? <NutritionPreferencesForm preferences={nutrition.preferences} action={saveNutritionPreferencesAction} /> : <p className="mt-6 text-sm text-slate-700">Nutrition preferences are unavailable. Try again later.</p>}
     <GoalSettings key={profile?.weekly_goal ?? 3} goal={profile?.weekly_goal ?? 3} action={saveGoalAction} />
     <AppearanceSettings action={saveAppearanceAction} />
     <DataExport />

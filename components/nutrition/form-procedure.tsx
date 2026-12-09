@@ -48,7 +48,7 @@ export function useFormProcedure(guided: boolean, count: number, position?:{step
 export function ProcedureProgress({labels,step,heading}:{labels:readonly string[];step:number;heading:RefObject<HTMLHeadingElement|null>}) {
   return <div className="mt-5">
     <p aria-live="polite" className="text-xs font-semibold text-accent-label">Step {step + 1} of {labels.length}</p>
-    <ol aria-label="Form progress" className="mt-3 grid grid-cols-3 gap-2">{labels.map((label,index)=><li key={label} aria-current={step===index?"step":undefined} className={`min-w-0 rounded-xl border px-2 py-3 text-xs leading-5 ${step===index?"border-accent-400 bg-accent-400/10 text-accent-label":"border-slate-300 text-slate-600"}`}><span className="block font-bold">{index<step?"✓":index+1}</span>{label}</li>)}</ol>
+    <ol aria-label="Form progress" className="mt-3 grid grid-cols-3 gap-2">{labels.map((label,index)=><li key={label} aria-current={step===index?"step":undefined} className={`min-w-0 rounded-xl border px-2 py-3 text-xs leading-5 ${step===index?"border-accent-400 bg-accent-400/10 text-accent-label":"border-slate-300 text-slate-700"}`}><span className="block font-bold">{index<step?"✓":index+1}</span>{label}</li>)}</ol>
     <h3 ref={heading} tabIndex={-1} className="mt-5 text-lg font-bold outline-none">{labels[step]}</h3>
   </div>;
 }

@@ -41,13 +41,13 @@ export function ExerciseDemonstration({ name, catalogId }: { name: string; catal
     }
   }
 
-  return <details className="mt-3 rounded-xl border border-slate-200 bg-white px-3"
+  return <details className="mt-3 rounded-xl border border-slate-300 bg-slate-50 px-3"
     onToggle={event => { if (event.currentTarget.open) void load(); }}>
-    <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Show exercise demo</summary>
-    {loading ? <p role="status" className="pb-3 text-sm text-slate-600">Loading demonstration…</p>
+    <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold text-accent-label">Show exercise demo</summary>
+    {loading ? <p role="status" className="pb-3 text-sm text-slate-700">Loading demonstration…</p>
       : result ? <Image src={result} alt={`ExerciseDB demonstration of ${name}`} unoptimized
           width={360} height={360} className="mx-auto mb-3 h-auto max-h-72 w-full object-contain"
           referrerPolicy="no-referrer" onError={() => setResult(null)} />
-      : result === null ? <p className="pb-3 text-sm text-slate-600">No matching demonstration is available.</p> : null}
+      : result === null ? <p className="pb-3 text-sm text-slate-700">No matching demonstration is available.</p> : null}
   </details>;
 }

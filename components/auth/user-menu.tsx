@@ -14,7 +14,7 @@ export function UserMenu({ avatarUrl, name }: UserMenuProps) {
     <div className="min-w-0 text-right">
       <p className="max-w-36 truncate text-sm font-semibold text-slate-900">{name}</p>
       <form action={signOut}>
-        <SignOutButton className="min-h-8 text-sm text-slate-600 underline-offset-4 hover:text-slate-950 hover:underline focus-visible:outline-2 focus-visible:outline-accent-400"/>
+        <SignOutButton className="min-h-8 text-sm text-slate-700 underline-offset-4 hover:text-slate-950 hover:underline focus-visible:outline-2 focus-visible:outline-accent-400"/>
       </form>
     </div>
   </div>;

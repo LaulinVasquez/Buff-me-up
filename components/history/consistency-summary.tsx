@@ -24,5 +24,5 @@ export function ConsistencySummary({ timestamps, compact = false }: Readonly<{ t
   return <div className="grid grid-cols-2 gap-3"><Stat label="Gym days" value={String(gymDays)} /><Stat label="Current streak" value={`${streak} days`} /><div className="col-span-2"><Stat label="This week" value={`${thisWeek} workouts`} /></div></div>;
 }
 
-function Stat({ label, value }: Readonly<{ label: string; value: string }>) { return <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"><p className="text-xs font-bold uppercase text-slate-500">{label}</p><p className="mt-2 text-xl font-black">{value}</p></div>; }
+function Stat({ label, value }: Readonly<{ label: string; value: string }>) { return <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"><p className="text-xs font-bold uppercase text-slate-700">{label}</p><p className="mt-2 text-xl font-black">{value}</p></div>; }
 function emptySubscribe() { return () => undefined; }
