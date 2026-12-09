@@ -11,10 +11,11 @@ function contrast(a: number[], b: number[]) { const values = [luminance(a), lumi
 
 test("only preset IDs can be saved; unknown, file-like and CSS values are rejected", () => {
   for (const theme of ACCENT_THEMES) assert(isAccentTheme(theme.id));
-  for (const value of [null, undefined, "", "Ocean Blue", "LIME", "#ff0000", "url(https://example.test)", {}, { name: "lime" }, 0]) {
+  for (const value of [null, undefined, "", "Ocean Blue", "LIME", "#f00", "#gggggg", "url(https://example.test)", {}, { name: "lime" }, 0]) {
     assert(!isAccentTheme(value));
     assert.equal(normalizeAccentTheme(value), "lime");
   }
+  assert(isAccentTheme("#ff0000"));
   assert.equal(new Set(ACCENT_THEMES.map(theme => theme.id)).size, 5);
 });
 test("palette values remain bounded hex colors and produce the complete theme variables", () => {

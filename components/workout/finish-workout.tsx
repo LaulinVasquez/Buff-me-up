@@ -15,7 +15,7 @@ export function FinishWorkout({workoutId, action}: {workoutId:string; action:(pr
     } finally { setSaving(false); }
   }, {status:"idle"});
   return <div>
-    {!review ? <button type="button" onClick={()=>setReview(true)} className="min-h-14 w-full rounded-xl bg-accent-400 font-black text-slate-950">Finish workout</button> : <form action={submit} onSubmit={event=>{
+    {!review ? <button type="button" onClick={()=>setReview(true)} className="min-h-14 w-full rounded-xl bg-accent-400 font-black text-accent-ink">Finish workout</button> : <form action={submit} onSubmit={event=>{
       setError("");
       const fail=(message:string)=>{event.preventDefault();setError(message);};
       if (document.querySelector('[data-saving-workout="true"]')) return fail("Wait for your current save to finish, then try again.");
@@ -32,12 +32,12 @@ export function FinishWorkout({workoutId, action}: {workoutId:string; action:(pr
       const input=event.currentTarget.elements.namedItem("pendingLogs") as HTMLInputElement;
       input.value=JSON.stringify(logs);
       setSaving(true);
-    }} className="rounded-xl border border-accent-400/30 bg-slate-900 p-4">
+    }} className="rounded-xl border border-accent-400/30 bg-slate-50 p-4">
       <input name="workoutId" type="hidden" value={workoutId}/><input name="pendingLogs" type="hidden" defaultValue="[]"/>
-      <p className="text-sm text-slate-300">Ready to finish? Pending sets and cardio will be saved. Unfinished exercises stay incomplete in History.</p>
-      <button disabled={pending} className="mt-3 min-h-12 w-full rounded-xl bg-accent-400 font-bold text-slate-950 disabled:opacity-40">{pending?"Saving and finishing…":"Save and finish"}</button>
+      <p className="text-sm text-slate-700">Ready to finish? Pending sets and cardio will be saved. Unfinished exercises stay incomplete in History.</p>
+      <button disabled={pending} className="mt-3 min-h-12 w-full rounded-xl bg-accent-400 font-bold text-accent-ink disabled:opacity-40">{pending?"Saving and finishing…":"Save and finish"}</button>
       <button type="button" disabled={pending} onClick={()=>{setReview(false);setError("");}} className="min-h-11 w-full text-sm">Keep working out</button>
     </form>}
-    {error||state.message ? <p role="alert" className="mt-2 text-sm text-red-300">{error||state.message}</p> : null}
+    {error||state.message ? <p role="alert" className="mt-2 text-sm text-red-800">{error||state.message}</p> : null}
   </div>;
 }

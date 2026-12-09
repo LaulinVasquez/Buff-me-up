@@ -4,29 +4,33 @@
   --color-accent-200: var(--accent-200);
   --color-accent-300: var(--accent-300);
   --color-accent-400: var(--accent-400);
-  --color-success-300: #86efac;
-  --color-success-400: #4ade80;
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-label: color-mix(in srgb, var(--accent-400) 28%, #111827);
+  --color-success-300: #166534;
+  --color-success-400: #15803d;
 }
 
-:root { --background: #070b12; --foreground: #f8fafc; }
+:root { --background: #e9edf2; --foreground: #0f172a; }
 * { box-sizing: border-box; }
 html { background: var(--background); }
 body {
   min-height: 100vh;
   margin: 0;
-  background: radial-gradient(circle at top, color-mix(in oklab, var(--accent-400) 10%, transparent), transparent 34rem), var(--background);
+  background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 .app-theme {
-  background: radial-gradient(circle at top, color-mix(in oklab, var(--accent-400) 10%, transparent), transparent 34rem), var(--background);
+  background: var(--background);
 }
 
 @layer base {
   a { color: inherit; text-decoration: none; }
   h1, h2, h3, h4, p, strong { overflow-wrap: anywhere; }
   input, select, textarea { min-width: 0; }
+  input::placeholder, textarea::placeholder { color: #475569; opacity: 1; }
+  :focus-visible { outline: 2px solid #334155; outline-offset: 3px; }
 }
 
 @keyframes buff-logo-fade {

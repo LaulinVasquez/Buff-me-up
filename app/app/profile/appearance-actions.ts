@@ -6,7 +6,7 @@ import { isAccentTheme, type AppearanceActionState } from "@/lib/appearance/them
 
 export async function saveAppearanceAction(_previous: AppearanceActionState, form: FormData): Promise<AppearanceActionState> {
   const accentTheme = form.get("accentTheme");
-  if (!isAccentTheme(accentTheme)) return { status: "error", message: "Choose one of the available accent colors." };
+  if (!isAccentTheme(accentTheme)) return { status: "error", message: "Choose a preset or enter a six-digit hex color." };
   try {
     const supabase = await createClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();

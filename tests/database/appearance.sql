@@ -1,6 +1,9 @@
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 select test.assert((select accent_theme = 'lime' from public.gym_profiles where id = auth.uid()), 'Existing accounts must default to Lime');
+update public.gym_profiles set accent_theme = '#2563eb' where id = auth.uid();
+select test.assert((select accent_theme = '#2563eb' from public.gym_profiles where id = auth.uid()), 'Custom hex color must persist');
+select test.assert_raises($$update public.gym_profiles set accent_theme = '#xyz123' where id = auth.uid()$$, 'violates check constraint');
 update public.gym_profiles set accent_theme = 'ocean' where id = auth.uid();
 select test.assert((select accent_theme = 'ocean' and full_name = 'Synthetic user one' from public.gym_profiles where id = auth.uid()), 'Saving an accent must preserve profile details');
 select test.assert_raises($$update public.gym_profiles set accent_theme = 'arbitrary-css' where id = auth.uid()$$, 'violates check constraint');

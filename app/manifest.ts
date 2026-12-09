@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "A simple workout tracker built for the gym.",
     start_url: "/app",
     display: "standalone",
-    background_color: "#070b12",
-    theme_color: "#a3e635",
+    background_color: "#e9edf2",
+    theme_color: "#e9edf2",
     orientation: "portrait",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" }],
   };
