@@ -52,6 +52,6 @@ export function useNutritionDraft<T>(scope:string,initial:T,validate:(value:unkn
   const clear=()=>discardNutritionDraft(owner,scope);
   return [value,update,clear,{ready:snapshot!=="",available:snapshot.startsWith("ok|"),hasDraft:snapshot.includes("|")&&snapshot.slice(snapshot.indexOf("|")+1)!==""}] as const;
 }
-export function DraftStatus({available,ready}:{available:boolean;ready:boolean}){return <p role="status" className={`mt-3 text-xs leading-5 ${available?"text-slate-400":"text-amber-200"}`}>{!ready?"Loading your unfinished work…":available?"Unfinished changes stay in this tab when you reload, for up to 24 hours.":"Browser draft storage is unavailable. Keep this tab open; reloading may lose unfinished changes."}</p>;}
+export function DraftStatus({available,ready}:{available:boolean;ready:boolean}){return <p role="status" className={`mt-3 text-xs leading-5 ${available?"text-slate-600":"text-amber-800"}`}>{!ready?"Loading your unfinished work…":available?"Unfinished changes stay in this tab when you reload, for up to 24 hours.":"Browser draft storage is unavailable. Keep this tab open; reloading may lose unfinished changes."}</p>;}
 
 export function clearNutritionSession(){try{clearOwnerDrafts(sessionStorage);}catch{}memory.clear();failed.clear();notify();}

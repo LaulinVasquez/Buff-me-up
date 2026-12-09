@@ -65,7 +65,7 @@ export async function getWorkout(id: string) {
   const { supabase, userId } = await getAuthenticatedWorkoutClient();
   const { data, error } = await supabase
     .from("gym_workouts")
-    .select("*, gym_workout_exercises(*, gym_exercises(muscle_group, equipment))")
+    .select("*, gym_workout_exercises(*, gym_exercises(muscle_group, equipment, external_exercise_id))")
     .eq("id", id)
     .eq("user_id", userId)
     .maybeSingle();

@@ -21,5 +21,5 @@ export default async function HistoryPage({ searchParams }: Props) {
     getProgressReviewData().catch(() => null),
   ]);
 
-  return <HistoryView review={review ? <WeeklyReview {...review} timestamps={stats.attendanceTimestamps} timeZone={tz} /> : <p className="mt-6 text-sm text-slate-400">Weekly review is temporarily unavailable.</p>} key={`${period}-${date}-${tz}`} attendanceTimestamps={stats.attendanceTimestamps} currentWorkout={currentWorkout} date={date} period={period} sessions={sessions} timeZone={tz} totalWorkouts={stats.totalWorkouts} />;
+  return <HistoryView review={review ? <WeeklyReview {...review} timestamps={stats.attendanceTimestamps} timeZone={tz} /> : <p className="mt-6 text-sm text-slate-600">Weekly review is temporarily unavailable.</p>} key={`${period}-${date}-${tz}`} attendanceTimestamps={stats.attendanceTimestamps} currentWorkout={currentWorkout} date={date} period={period} sessions={sessions} timeZone={tz} totalWorkouts={stats.totalWorkouts} />;
 }
