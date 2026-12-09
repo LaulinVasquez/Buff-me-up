@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { catalogEquipmentOptions, catalogRequest, expandSearch, searchLocalCatalog } from "../lib/exercises/search";
+import { browseMuscle, catalogEquipmentOptions, catalogRequest, expandSearch, searchLocalCatalog } from "../lib/exercises/search";
 import { fallbackExercises } from "../lib/exercises/fallback";
 
 test("provider contract sends name, supported limits and opaque cursor with combined filters", () => {
@@ -48,4 +48,17 @@ test("built-in catalog pagination reaches every result in both directions", () =
 
 test("equipment choices retain provider values without duplicate aliases", () => {
  assert.deepEqual(catalogEquipmentOptions(["Dumbbell", "Dumbbells", "Body weight", "Bodyweight", " Cable ", ""]), ["Body weight", "Cable", "Dumbbell"]);
+});
+
+
+test("body region searches route to broad filters and quick browsing clears stale filters", () => {
+  for (const [query, muscle, bodyPart] of [["back", "Back", "back"], ["shoulder", "Shoulders", "shoulders"]]) {
+    const url = new URL(catalogRequest({ query }).path, "https://provider.example");
+    assert.equal(url.searchParams.get("bodyParts"), bodyPart);
+    assert.equal(url.searchParams.has("name"), false);
+    const page = searchLocalCatalog(fallbackExercises, { query });
+    assert(page.total > 0);
+    assert(page.exercises.every(item => item.primaryMuscle === muscle));
+    assert.deepEqual(browseMuscle({ muscle, query: "unmatched", equipment: "Barbell" }, muscle), { muscle, query: "", equipment: "" });
+  }
 });
