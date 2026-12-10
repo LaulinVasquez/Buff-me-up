@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { PhotoMealLog } from "./photo-meal-log";
 import { MealsGuidance } from "./meals-guidance";
 import { PhotoEstimateNote } from "./photo-estimate-note";
 import { DraftStatus, useNutritionDraft, useNutritionOwner, publishNutritionChange } from "./draft-session";
@@ -28,7 +29,14 @@ export function NutritionDashboard({ initialMeals, initialLogs, preferences, tru
   const weeklyLogs = weekStart ? logs.filter(log=>log.log_date>=weekStart&&log.log_date<=shiftDay(weekStart,6)) : []; const weekly = nutrientSummary(weeklyLogs);
   const onSaved = (meal: SavedMeal) => { publishNutritionChange(owner); setMealChanges(current=>[meal,...current.filter(item=>item.id!==meal.id)]);setView(current=>({...current,editor:null,...(!meal.archived?{tab:"today",logMealId:meal.id}:{})}));setMessage(meal.archived?"Meal archived; past logs are unchanged.":"Food saved. Choose servings below to log it."); };
   return <>
-    <DraftStatus {...viewMeta}/><div className="mt-4 flex flex-wrap gap-2"><button data-meals-guide="add-food" type="button" disabled={!!editor||!viewMeta.ready} onClick={()=>setView(c=>({...c,tab:"meals",editor:"new"}))} className="min-h-12 w-full rounded-xl bg-accent-400 px-5 font-bold text-accent-ink disabled:opacity-40 sm:w-auto">+ Add food</button><MealsGuidance /></div>
+    <DraftStatus {...viewMeta}/><div className="mt-4 flex flex-wrap gap-2"><button data-meals-guide="add-food" type="button" disabled={!!editor||!viewMeta.ready} onClick={()=>setView(c=>({...c,tab:"meals",editor:"new"}))} className="min-h-12 w-full rounded-xl bg-accent-400 px-5 font-bold text-accent-ink disabled:opacity-40 sm:w-auto">+ Add food</button>
+    <PhotoMealLog day={day} ready={viewMeta.ready} saveAction={saveAction} logAction={logAction} onLogged={(meal, log) => {
+      setMealChanges(current => [meal, ...current.filter(item => item.id !== meal.id)]);
+      setLogChanges(current => [log, ...current.filter(item => item.id !== log.id)]);
+      setView(current => ({ ...current, tab: "today", selectedDay: log.log_date }));
+      setMessage("Photo meal logged.");
+      publishNutritionChange(owner);
+    }} /><MealsGuidance /></div>
     <details className="mt-4 rounded-xl border border-slate-200 p-3"><summary data-meals-guide="planning" className="min-h-11 cursor-pointer text-sm font-semibold">Meal planning & preferences</summary><div className="flex flex-wrap gap-3"><Link className="flex min-h-11 items-center text-accent-label underline" href="/app/nutrition/plan">Plan my meals</Link><Link className="flex min-h-11 items-center text-accent-label underline" href="/app/nutrition/setup">Food preferences</Link></div><p className="text-xs text-slate-700">Optional for food logging.</p></details>
     {message?<p role="status" className="mt-4 text-sm text-success-300">{message}</p>:null}{truncated?<p className="mt-4 rounded-xl bg-amber-400/10 p-4 text-sm text-amber-800">Showing the latest 1,000 logs in the recent 90-day window. Totals may be partial.</p>:null}
     <div className="mt-6 grid grid-cols-2 gap-2 rounded-2xl bg-slate-50 p-2" aria-label="Meals views">{[["today","Food diary"],["meals","Saved foods"]].map(([value,label])=><button type="button" key={value} data-meals-guide={value} aria-pressed={tab===value} className={`min-h-12 rounded-xl px-2 text-sm font-bold ${tab===value?"bg-accent-400 text-accent-ink":"text-slate-700"}`} onClick={()=>setTab(value)}>{label}</button>)}</div>

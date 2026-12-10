@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 const steps = [
   { target: "add-food", title: "Add a food", text: "Use Add food to enter nutrition from a label, search for ingredients, or estimate a meal from a photo." },
+  { target: "photo-log", title: "Log from a photo", text: "Take or choose a photo, then review the estimated calories and ingredients before logging." },
   { target: "today", title: "Log a serving", text: "In Food diary, choose a day and a saved food. Enter the serving size and tap Log this meal to update your totals." },
   { target: "meals", title: "Reuse saved foods", text: "Open Saved foods to edit a food or log it again without entering its nutrition from scratch." },
   { target: "planning", title: "Plan ahead", text: "Open Meal planning & preferences to set food preferences or build a meal plan." },
