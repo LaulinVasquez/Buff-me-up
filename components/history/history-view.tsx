@@ -40,7 +40,7 @@ export function HistoryView(props: Props) {
     <header>
       <div className="flex items-center justify-between gap-3">
         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-accent-label">Your training journal</p>
-        <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300/15 bg-orange-300/5 px-3 py-1.5 text-xs font-semibold text-orange-200"><Icon name="flame" className="size-3.5" /><span>{streak ?? "—"} day streak</span></div>
+        <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-orange-200 bg-orange-50 px-3 py-1.5 text-xs font-semibold text-orange-900"><Icon name="flame" className="size-3.5" /><span>{streak ?? "—"} day streak</span></div>
       </div>
       <h1 className="mt-4 text-[2.35rem] font-black leading-[1.1] tracking-tight">Every session<br /><span className="text-slate-700">adds up.</span></h1>
       <p className="mt-3 text-sm leading-6 text-slate-700">Look back at the work. Keep moving forward.</p>
